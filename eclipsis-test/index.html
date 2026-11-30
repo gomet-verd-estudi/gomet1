@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eclipsis founders' test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident editorial questionnaire, quick and playful, never corporate.
+   IDEA: a printed magazine quiz page, ticked with a silver pen.
+   PICTURE: the form itself; a chrome progress line that fills as answers land.
+   COLOUR and TYPE: white paper, black ink, chrome silver as the only accent; Anton condensed titles, Inter text.
+   LAYOUT: one calm column, rounds as bold section breaks, sticky progress on top. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#2a2a2a);--card:light-dark(#f6f6f6,#171717);
+--chrome:linear-gradient(100deg,#8e8e8e 0%,#e9e9e9 22%,#9c9c9c 45%,#f7f7f7 62%,#a6a6a6 80%,#d8d8d8 100%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(5vw,16px)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font:28px/1 Anton,Impact,sans-serif;letter-spacing:-.5px}
+.track{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--chrome);transition:width .4s ease}
+.count{font-size:13px;color:var(--mute);white-space:nowrap}
+header{padding:48px 0 28px}
+h1{font:clamp(44px,9vw,76px)/1 Anton,Impact,sans-serif;margin:0 0 16px;text-wrap:balance}
+h1 span{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;max-width:60ch;margin:0}
+.who{margin-top:24px}
+.how{margin-top:20px;padding:16px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.how a{color:inherit;font-weight:600;overflow-wrap:anywhere}
+label.small{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+input[type=text],textarea{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{min-height:88px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.opt:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.round{padding:36px 0 8px;border-top:3px solid var(--ink);margin-top:28px}
+.round h2{font:32px/1.05 Anton,Impact,sans-serif;margin:0 0 6px}
+.round p{margin:0;color:var(--mute);font-size:14px}
+.q{padding:24px 0;border-bottom:1px solid var(--line)}
+.q h3{font-size:18px;font-weight:600;margin:0 0 4px;line-height:1.35}
+.hint{font-size:13px;color:var(--mute);margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg);transition:border-color .15s}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center}
+.opt.radio .box{border-radius:50%}
+.opt.on{border-color:var(--ink);background:var(--card)}
+.opt.on .box{background:var(--chrome);border-color:var(--ink)}
+.opt.on .box::after{content:"";width:8px;height:8px;border-radius:2px;background:var(--ink)}
+.opt.radio.on .box::after{border-radius:50%}
+.opt.off{opacity:.45;cursor:not-allowed}
+.other{margin-top:8px;display:none}.other.show{display:block}
+.send{padding:40px 0 64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.done{display:none;margin-top:28px;padding:24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.done.show{display:block}
+.done h2{font:34px/1.05 Anton,Impact,sans-serif;margin:0 0 8px}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:280px;overflow:auto}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><div class="mark">eclipsis</div><div class="track"><div class="fill" id="fill"></div></div><div class="count" id="count">0 / 23</div></div></div>
+
+<main class="wrap">
+  <header>
+    <h1>The founders' <span>test</span></h1>
+    <p class="lead">About 10 minutes. No wrong answers. We've read your documents, so we only ask what they don't tell us yet. Tick what feels right and write a line wherever you like.</p>
+    <div class="how"><strong>How it works.</strong> When you finish, press the button at the bottom to download a PDF with your answers. Then send that PDF to Gomet Verd Estudi, by Instagram DM or by email to <a href="mailto:gometverdestudi@gmail.com">gometverdestudi@gmail.com</a>.</div>
+    <div class="who"><label class="small" for="who">Answered by</label><input type="text" id="who" placeholder="Your name"></div>
+  </header>
+  <form id="form" novalidate></form>
+  <section class="send">
+    <button class="btn" type="button" id="finish">Finish and download PDF</button>
+    <p class="note" id="status"></p>
+    <div class="done" id="done">
+      <h2>Thank you!</h2>
+      <p id="doneText">Now send the PDF to Gomet Verd Estudi, by Instagram DM or by email to gometverdestudi@gmail.com.</p>
+      <div class="row" id="fallback" hidden><button class="btn ghost" type="button" id="copy">Copy answers instead</button></div>
+      <p class="note" id="msg"></p>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const R = [
+ ["Round 1 · The big picture","Where Eclipsis is heading.",[
+  {t:"Eclipsis is about how creative work really gets made. Which angle should lead?",k:"one",o:["The people: emerging creators doing great work","The making: process, hands, sketches, decisions","The access: opening the studios, sets and workshops the industry keeps closed","Something else"]},
+  {t:"Three years from now, Eclipsis is famous for…",k:"many",max:2,o:["Discovering names before everyone else","Its events and community","Its print issues","Its honest, sharp opinions","Its photography and design","Showing how the industry really works"]},
+  {t:"Eclipsis must never become…",k:"many",max:2,o:["A list of trends","A catalogue of ads","An elitist club","A student newsletter","A copy of a big magazine","Something else"]},
+  {t:"Why the name Eclipsis?",k:"text"}]],
+ ["Round 2 · The reader","Who's on the other side of the page.",[
+  {t:"Your reader's age is mostly…",k:"one",o:["18–22","23–28","29–35","Age doesn't matter"]},
+  {t:"Name 3 magazines, accounts or newsletters your reader follows today.",k:"text"}]],
+ ["Round 3 · Who's in it","The people and the formats.",[
+  {t:"Who appears in Eclipsis?",k:"one",o:["Only emerging creators","Mostly emerging, some established names","Half and half","Mostly established names"]},
+  {t:"What makes someone “Eclipsis”?",k:"many",max:3,o:["Original work","A great process to show","Strong opinions","Craft and skill","Crossing disciplines","Being part of our cities' scenes","Something else"]},
+  {t:"Dream line-up: up to 10 creators, studios or brands you'd love in the first wave.",k:"text"},
+  {t:"Beyond interviews and editorials, which formats would you love?",k:"many",max:3,o:["Studio visits","A process, step by step","Practical guides","Reviews","Video","Podcast"]},
+  {t:"Language",k:"one",o:["English only","English plus German, Dutch or French","Something else"]}]],
+ ["Round 4 · Attitude","How Eclipsis speaks.",[
+  {t:"How honest is “honest”?",k:"one",o:["We'd publish a negative review of a big brand","We criticise ideas and the industry, not people","We'd rather not cover what we don't like"]},
+  {t:"“Political” means…",k:"one",o:["Taking positions on social issues","Being critical about the industry","Both"]},
+  {t:"“Real, not generated”: does it also apply to Eclipsis's own campaigns and brand images?",k:"one",o:["Always","Only if clearly labelled","Case by case"]},
+  {t:"“Silver” is…",k:"one",o:["Just a colour","A feeling","A metaphor (moon, mirror, reflection…)","Tell us more"]},
+  {t:"Three words Eclipsis should never sound like.",k:"text"}]],
+ ["Round 5 · Places","Where it starts.",[
+  {t:"The first city to launch in",k:"one",o:["Berlin","Amsterdam","Paris","All three at once"]},
+  {t:"Eclipsis feels…",k:"one",o:["Rooted in its cities","European, without a home","Global"]},
+  {t:"Venues, schools or communities that would welcome Eclipsis.",k:"text"}]],
+ ["Round 6 · Taste","What you like, and what you don't.",[
+  {t:"Tick the ones you like",k:"many",o:["1 Granary","BRICKS","À PART","Glamcult","Kaltblut","It's Nice That","La Watch Party (Lyas)","Don't know them"]},
+  {t:"A magazine or brand you never want to look like.",k:"text"}]],
+ ["Round 7 · Brands","Who you'd love to work with.",[
+  {t:"Your 10 dream brands to see in Eclipsis.",k:"text"}]],
+ ["Round 8 · Events","How Eclipsis meets people.",[
+  {t:"Events that excite you",k:"many",o:["Talks at schools and academies","Invitation-only dinners","Studio visits","A launch party","Exhibitions","Watch parties"]}]]
+];
+const isOther=s=>s==="Something else"||s==="Tell us more";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const Q=[];R.forEach(r=>r[2].forEach(q=>{q.n=Q.length+1;Q.push(q)}));
+const hint=q=>q.k==="one"?"Pick one":q.k==="text"?"Write a line or two":q.max?`Pick up to ${q.max}`:"Tick as many as you want";
+const form=document.getElementById("form");
+form.innerHTML=R.map(r=>`<section class="round"><h2>${esc(r[0])}</h2><p>${esc(r[1])}</p></section>`+r[2].map(q=>{
+  const id="q"+q.n;
+  let body;
+  if(q.k==="text") body=`<textarea id="${id}" aria-label="${esc(q.t)}"></textarea>`;
+  else body=`<div class="opts" role="${q.k==="one"?"radiogroup":"group"}">`+q.o.map((o,i)=>`<label class="opt ${q.k==="one"?"radio":""}"><input type="${q.k==="one"?"radio":"checkbox"}" name="${id}" value="${esc(o)}" data-q="${q.n}"><span class="box"></span><span>${esc(o)}</span></label>`).join("")+`</div>`+(q.o.some(isOther)?`<input type="text" class="other" id="${id}o" placeholder="Tell us…">`:"");
+  return `<div class="q" data-n="${q.n}"><h3>${q.n}. ${esc(q.t)}</h3><div class="hint">${hint(q)}</div>${body}</div>`;
+}).join("")).join("");
+
+const KEY="eclipsis-founders-test";
+function answers(){
+  return Q.map(q=>{
+    const id="q"+q.n;
+    if(q.k==="text") return document.getElementById(id).value.trim();
+    const sel=[...form.querySelectorAll(`input[name="${id}"]:checked`)].map(i=>i.value);
+    const ot=document.getElementById(id+"o");
+    return sel.map(v=>isOther(v)&&ot&&ot.value.trim()?`${v}: ${ot.value.trim()}`:v);
+  });
+}
+function paint(){
+  form.querySelectorAll(".opt").forEach(l=>{
+    const inp=l.querySelector("input");l.classList.toggle("on",inp.checked);
+    const q=Q[inp.dataset.q-1];
+    if(q.max){const n=form.querySelectorAll(`input[name="q${q.n}"]:checked`).length;const off=!inp.checked&&n>=q.max;l.classList.toggle("off",off);inp.disabled=off}
+  });
+  Q.forEach(q=>{const ot=document.getElementById("q"+q.n+"o");if(!ot)return;const on=[...form.querySelectorAll(`input[name="q${q.n}"]:checked`)].some(i=>isOther(i.value));ot.classList.toggle("show",on)});
+  const a=answers();const done=a.filter(x=>Array.isArray(x)?x.length:x).length;
+  document.getElementById("fill").style.width=(done/Q.length*100)+"%";
+  document.getElementById("count").textContent=`${done} / ${Q.length}`;
+}
+function save(){
+  const st={who:document.getElementById("who").value,v:{}};
+  form.querySelectorAll("input,textarea").forEach(el=>{if(el.type==="checkbox"||el.type==="radio"){if(el.checked)(st.v[el.name]=st.v[el.name]||[]).push(el.value)}else st.v[el.id]=el.value});
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+}
+function load(){
+  let st;try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  if(!st)return;
+  document.getElementById("who").value=st.who||"";
+  form.querySelectorAll("input,textarea").forEach(el=>{if(el.type==="checkbox"||el.type==="radio"){el.checked=(st.v[el.name]||[]).includes(el.value)}else if(st.v[el.id]!=null)el.value=st.v[el.id]});
+}
+function report(){
+  const who=document.getElementById("who").value.trim();
+  const a=answers();
+  let t=`ECLIPSIS — THE FOUNDERS' TEST\nAnswered by: ${who||"—"}\n`;
+  let i=0;
+  R.forEach(r=>{t+=`\n${r[0].toUpperCase()}\n`;r[2].forEach(q=>{const v=a[i++];const s=Array.isArray(v)?(v.length?v.join("; "):"—"):(v||"—");t+=`${q.n}. ${q.t}\n→ ${s}\n`})});
+  return t;
+}
+form.addEventListener("change",()=>{paint();save()});
+form.addEventListener("input",()=>{paint();save()});
+form.addEventListener("submit",e=>e.preventDefault());
+document.getElementById("who").addEventListener("input",save);
+const clean=t=>String(t).replace(/→/g,"-").replace(/[^\x20-\x7E -ÿ–—‘’“”…€\n]/g,"");
+function makePdf(){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+  const M=20,W=210-2*M,H=297;let y=M;
+  const need=h=>{if(y+h>H-M){doc.addPage();y=M}};
+  const write=(t,size,style,color,gap)=>{doc.setFont("helvetica",style);doc.setFontSize(size);doc.setTextColor(...color);
+    doc.splitTextToSize(clean(t),W).forEach(l=>{need(size*0.45);doc.text(l,M,y);y+=size*0.45});y+=gap||0};
+  const who=document.getElementById("who").value.trim();
+  write("eclipsis",30,"bold",[11,11,11],1);
+  write("The founders' test",16,"normal",[11,11,11],2);
+  doc.setDrawColor(170,170,170);doc.setLineWidth(1.2);doc.line(M,y,M+W,y);y+=8;
+  write("Answered by: "+(who||"-"),11,"normal",[90,90,90],0);
+  write("Date: "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),11,"normal",[90,90,90],6);
+  const a=answers();let i=0;
+  R.forEach(r=>{need(20);y+=3;write(r[0],15,"bold",[11,11,11],1);doc.setDrawColor(11,11,11);doc.setLineWidth(.5);doc.line(M,y,M+W,y);y+=6;
+    r[2].forEach(q=>{const v=a[i++];const list=Array.isArray(v)?v:(v?[v]:[]);need(14);
+      write(q.n+". "+q.t,11,"bold",[11,11,11],1.5);
+      if(!list.length)write("No answer",11,"italic",[140,140,140],4);
+      else{list.forEach(x=>write((Array.isArray(v)?"- ":"")+x,11,"normal",[40,40,40],1));y+=3}
+    })});
+  return doc.output("blob");
+}
+const finish=document.getElementById("finish");
+finish.addEventListener("click",async()=>{
+  const st=document.getElementById("status");st.textContent="";
+  const who=document.getElementById("who").value.trim().replace(/[^\w\- ]+/g,"").trim();
+  let blob;try{blob=makePdf()}catch(e){st.textContent="The PDF couldn't be created here. Use “Copy answers instead”.";showDone(true);return}
+  try{
+    const url=URL.createObjectURL(blob);const link=document.createElement("a");
+    link.href=url;link.download="Eclipsis founders test"+(who?" - "+who:"")+".pdf";
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);showDone(false);
+  }catch(e){st.textContent="The PDF couldn't be downloaded here.";showDone(true)}
+});
+function showDone(fb){const d=document.getElementById("done");document.getElementById("fallback").hidden=!fb;
+  document.getElementById("doneText").textContent=fb?"Copy your answers and send them to Gomet Verd Estudi, by Instagram DM or by email to gometverdestudi@gmail.com.":"Now send the PDF to Gomet Verd Estudi, by Instagram DM or by email to gometverdestudi@gmail.com.";
+  d.classList.add("show");d.scrollIntoView({behavior:"smooth",block:"start"})}
+document.getElementById("copy").addEventListener("click",async()=>{
+  const m=document.getElementById("msg");
+  try{await navigator.clipboard.writeText(report());m.textContent="Copied. Send it to gometverdestudi@gmail.com or by DM."}
+  catch(e){m.textContent="Copying isn't allowed here."}
+});
+load();paint();
+}
+</script>
+</body>
+</html>
