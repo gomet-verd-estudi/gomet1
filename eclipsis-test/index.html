@@ -52,6 +52,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,.opt:focus-withi
 .opt.radio.on .box::after{border-radius:50%}
 .opt.off{opacity:.45;cursor:not-allowed}
 .other{margin-top:8px;display:none}.other.show{display:block}
+.own{margin-top:10px}
 .send{padding:40px 0 64px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink)}
@@ -126,13 +127,13 @@ const R = [
 const isOther=s=>s==="Something else"||s==="Tell us more";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const Q=[];R.forEach(r=>r[2].forEach(q=>{q.n=Q.length+1;Q.push(q)}));
-const hint=q=>q.k==="one"?"Pick one":q.k==="text"?"Write a line or two":q.max?`Pick up to ${q.max}`:"Tick as many as you want";
+const hint=q=>(q.k==="one"?"Pick one":q.k==="text"?"Write a line or two":q.max?`Pick up to ${q.max}`:"Tick as many as you want")+(q.k==="text"?"":", or answer in your own words");
 const form=document.getElementById("form");
 form.innerHTML=R.map(r=>`<section class="round"><h2>${esc(r[0])}</h2><p>${esc(r[1])}</p></section>`+r[2].map(q=>{
   const id="q"+q.n;
   let body;
   if(q.k==="text") body=`<textarea id="${id}" aria-label="${esc(q.t)}"></textarea>`;
-  else body=`<div class="opts" role="${q.k==="one"?"radiogroup":"group"}">`+q.o.map((o,i)=>`<label class="opt ${q.k==="one"?"radio":""}"><input type="${q.k==="one"?"radio":"checkbox"}" name="${id}" value="${esc(o)}" data-q="${q.n}"><span class="box"></span><span>${esc(o)}</span></label>`).join("")+`</div>`+(q.o.some(isOther)?`<input type="text" class="other" id="${id}o" placeholder="Tell us…">`:"");
+  else body=`<div class="opts" role="${q.k==="one"?"radiogroup":"group"}">`+q.o.map((o,i)=>`<label class="opt ${q.k==="one"?"radio":""}"><input type="${q.k==="one"?"radio":"checkbox"}" name="${id}" value="${esc(o)}" data-q="${q.n}"><span class="box"></span><span>${esc(o)}</span></label>`).join("")+`</div>`+(q.o.some(isOther)?`<input type="text" class="other" id="${id}o" placeholder="Tell us…">`:"")+`<input type="text" class="own" id="${id}f" placeholder="Or say it in your own words…" aria-label="Your own answer">`;
   return `<div class="q" data-n="${q.n}"><h3>${q.n}. ${esc(q.t)}</h3><div class="hint">${hint(q)}</div>${body}</div>`;
 }).join("")).join("");
 
@@ -143,7 +144,10 @@ function answers(){
     if(q.k==="text") return document.getElementById(id).value.trim();
     const sel=[...form.querySelectorAll(`input[name="${id}"]:checked`)].map(i=>i.value);
     const ot=document.getElementById(id+"o");
-    return sel.map(v=>isOther(v)&&ot&&ot.value.trim()?`${v}: ${ot.value.trim()}`:v);
+    const out=sel.map(v=>isOther(v)&&ot&&ot.value.trim()?`${v}: ${ot.value.trim()}`:v);
+    const own=document.getElementById(id+"f");
+    if(own&&own.value.trim())out.push(`In our own words: ${own.value.trim()}`);
+    return out;
   });
 }
 function paint(){
